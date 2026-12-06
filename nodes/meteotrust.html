@@ -1,0 +1,85 @@
+<script type="text/javascript">
+RED.nodes.registerType('meteotrust-account',{category:'config',defaults:{name:{value:''},cacheSeconds:{value:600,required:true,validate:function(v){return Number(v)>=60&&Number(v)<=86400;}}},credentials:{apiKey:{type:'password'}},label:function(){return this.name||'MeteoTrust';}});
+</script>
+<script type="text/html" data-template-name="meteotrust-account">
+<div class="form-row"><label for="node-config-input-name">Название / Name</label><input id="node-config-input-name"></div>
+<div class="form-row"><label for="node-config-input-apiKey">API-ключ / API key</label><input type="password" id="node-config-input-apiKey" autocomplete="off"></div>
+<div class="form-row"><label for="node-config-input-cacheSeconds">Кэш, секунды / Cache</label><input type="number" id="node-config-input-cacheSeconds" min="60" max="86400"></div>
+<p>Ключ из кабинета meteotrust.ru. Один аккаунт настроек может использоваться несколькими узлами. / Get your key from meteotrust.ru. Share this account node between weather nodes.</p>
+</script>
+<script type="text/html" data-help-name="meteotrust-account"><p>API key is stored using Node-RED credentials and excluded from exported flows. Requests go only to https://meteotrust.ru. Identical requests share an in-flight call and a cache. HTTP 429 pauses new network requests for Retry-After (600 seconds by default). No automatic retry loops.</p></script>
+<script type="text/javascript">
+RED.nodes.registerType('meteotrust-weather',{category:'MeteoTrust',color:'#87cbd1',defaults:{"name": {"value": ""}, "account": {"type": "meteotrust-account", "required": true}, "latitude": {"value": "59.9386"}, "longitude": {"value": "30.3141"}, "locationId": {"value": ""}, "hours": {"value": 168}, "days": {"value": 7}},inputs:1,outputs:1,icon:'meteotrust.svg',label:function(){return this.name||'MeteoTrust weather';}});
+</script>
+<script type="text/html" data-template-name="meteotrust-weather">
+<p>Погода и прогноз / weather</p>
+<div class="form-row"><label for="node-input-name">Название / Name</label><input id="node-input-name"></div>
+<div class="form-row"><label for="node-input-account">Аккаунт / Account</label><input id="node-input-account"></div>
+<div class="form-row"><label for="node-input-latitude">Широта / Latitude</label><input type="number" step="any" min="-90" max="90" id="node-input-latitude"></div>
+<div class="form-row"><label for="node-input-longitude">Долгота / Longitude</label><input type="number" step="any" min="-180" max="180" id="node-input-longitude"></div>
+<div class="form-row"><label for="node-input-locationId">ID локации / Location ID</label><input id="node-input-locationId" placeholder="Необязательно / Optional UUID"></div><p>ID сохранённой локации имеет приоритет над координатами. / A saved location ID overrides coordinates.</p>
+<div class="form-row"><label for="node-input-hours">Часов / Hours</label><input type="number" id="node-input-hours" min="1" max="168"></div>
+</script><script type="text/html" data-help-name="meteotrust-weather">
+<p>Any input message triggers the configured request. Output: <code>msg.payload</code> = API data; <code>msg.meteotrust</code> = operation, cached, received_at and API meta. Other message fields are preserved. Coordinates and account must be configured; messages cannot override credentials or URL.</p>
+<p>Любое входящее сообщение запускает запрос. Результат — в msg.payload. Для ошибок используйте Catch. По умолчанию одинаковый запрос берётся из локального кэша 10 минут. Получение из кэша не означает новое наблюдение: проверяйте observed_at/updated_at, valid_at и сроки решений. При сбое старые данные не выдаются как успешный ответ.</p>
+<p>One successful network response consumes one API request; a local cache hit does not. Combine weather and forecast with the weather node to avoid separate current/hourly/daily calls. Decisions are recommendations, not commands to equipment.</p>
+</script>
+<script type="text/javascript">
+RED.nodes.registerType('meteotrust-current',{category:'MeteoTrust',color:'#87cbd1',defaults:{"name": {"value": ""}, "account": {"type": "meteotrust-account", "required": true}, "latitude": {"value": "59.9386"}, "longitude": {"value": "30.3141"}, "locationId": {"value": ""}, "hours": {"value": 24}, "days": {"value": 7}},inputs:1,outputs:1,icon:'meteotrust.svg',label:function(){return this.name||'MeteoTrust current';}});
+</script>
+<script type="text/html" data-template-name="meteotrust-current">
+<p>Текущая погода / current</p>
+<div class="form-row"><label for="node-input-name">Название / Name</label><input id="node-input-name"></div>
+<div class="form-row"><label for="node-input-account">Аккаунт / Account</label><input id="node-input-account"></div>
+<div class="form-row"><label for="node-input-latitude">Широта / Latitude</label><input type="number" step="any" min="-90" max="90" id="node-input-latitude"></div>
+<div class="form-row"><label for="node-input-longitude">Долгота / Longitude</label><input type="number" step="any" min="-180" max="180" id="node-input-longitude"></div>
+</script><script type="text/html" data-help-name="meteotrust-current">
+<p>Any input message triggers the configured request. Output: <code>msg.payload</code> = API data; <code>msg.meteotrust</code> = operation, cached, received_at and API meta. Other message fields are preserved. Coordinates and account must be configured; messages cannot override credentials or URL.</p>
+<p>Любое входящее сообщение запускает запрос. Результат — в msg.payload. Для ошибок используйте Catch. По умолчанию одинаковый запрос берётся из локального кэша 10 минут. Получение из кэша не означает новое наблюдение: проверяйте observed_at/updated_at, valid_at и сроки решений. При сбое старые данные не выдаются как успешный ответ.</p>
+<p>One successful network response consumes one API request; a local cache hit does not. Combine weather and forecast with the weather node to avoid separate current/hourly/daily calls. Decisions are recommendations, not commands to equipment.</p>
+</script>
+<script type="text/javascript">
+RED.nodes.registerType('meteotrust-hourly',{category:'MeteoTrust',color:'#87cbd1',defaults:{"name": {"value": ""}, "account": {"type": "meteotrust-account", "required": true}, "latitude": {"value": "59.9386"}, "longitude": {"value": "30.3141"}, "locationId": {"value": ""}, "hours": {"value": 24}, "days": {"value": 7}},inputs:1,outputs:1,icon:'meteotrust.svg',label:function(){return this.name||'MeteoTrust hourly';}});
+</script>
+<script type="text/html" data-template-name="meteotrust-hourly">
+<p>Почасовой прогноз / hourly</p>
+<div class="form-row"><label for="node-input-name">Название / Name</label><input id="node-input-name"></div>
+<div class="form-row"><label for="node-input-account">Аккаунт / Account</label><input id="node-input-account"></div>
+<div class="form-row"><label for="node-input-latitude">Широта / Latitude</label><input type="number" step="any" min="-90" max="90" id="node-input-latitude"></div>
+<div class="form-row"><label for="node-input-longitude">Долгота / Longitude</label><input type="number" step="any" min="-180" max="180" id="node-input-longitude"></div>
+<div class="form-row"><label for="node-input-hours">Часов / Hours</label><input type="number" id="node-input-hours" min="1" max="168"></div>
+</script><script type="text/html" data-help-name="meteotrust-hourly">
+<p>Any input message triggers the configured request. Output: <code>msg.payload</code> = API data; <code>msg.meteotrust</code> = operation, cached, received_at and API meta. Other message fields are preserved. Coordinates and account must be configured; messages cannot override credentials or URL.</p>
+<p>Любое входящее сообщение запускает запрос. Результат — в msg.payload. Для ошибок используйте Catch. По умолчанию одинаковый запрос берётся из локального кэша 10 минут. Получение из кэша не означает новое наблюдение: проверяйте observed_at/updated_at, valid_at и сроки решений. При сбое старые данные не выдаются как успешный ответ.</p>
+<p>One successful network response consumes one API request; a local cache hit does not. Combine weather and forecast with the weather node to avoid separate current/hourly/daily calls. Decisions are recommendations, not commands to equipment.</p>
+</script>
+<script type="text/javascript">
+RED.nodes.registerType('meteotrust-daily',{category:'MeteoTrust',color:'#87cbd1',defaults:{"name": {"value": ""}, "account": {"type": "meteotrust-account", "required": true}, "latitude": {"value": "59.9386"}, "longitude": {"value": "30.3141"}, "locationId": {"value": ""}, "hours": {"value": 24}, "days": {"value": 7}},inputs:1,outputs:1,icon:'meteotrust.svg',label:function(){return this.name||'MeteoTrust daily';}});
+</script>
+<script type="text/html" data-template-name="meteotrust-daily">
+<p>Прогноз по дням / daily</p>
+<div class="form-row"><label for="node-input-name">Название / Name</label><input id="node-input-name"></div>
+<div class="form-row"><label for="node-input-account">Аккаунт / Account</label><input id="node-input-account"></div>
+<div class="form-row"><label for="node-input-latitude">Широта / Latitude</label><input type="number" step="any" min="-90" max="90" id="node-input-latitude"></div>
+<div class="form-row"><label for="node-input-longitude">Долгота / Longitude</label><input type="number" step="any" min="-180" max="180" id="node-input-longitude"></div>
+<div class="form-row"><label for="node-input-days">Дней / Days</label><input type="number" id="node-input-days" min="1" max="7"></div>
+</script><script type="text/html" data-help-name="meteotrust-daily">
+<p>Any input message triggers the configured request. Output: <code>msg.payload</code> = API data; <code>msg.meteotrust</code> = operation, cached, received_at and API meta. Other message fields are preserved. Coordinates and account must be configured; messages cannot override credentials or URL.</p>
+<p>Любое входящее сообщение запускает запрос. Результат — в msg.payload. Для ошибок используйте Catch. По умолчанию одинаковый запрос берётся из локального кэша 10 минут. Получение из кэша не означает новое наблюдение: проверяйте observed_at/updated_at, valid_at и сроки решений. При сбое старые данные не выдаются как успешный ответ.</p>
+<p>One successful network response consumes one API request; a local cache hit does not. Combine weather and forecast with the weather node to avoid separate current/hourly/daily calls. Decisions are recommendations, not commands to equipment.</p>
+</script>
+<script type="text/javascript">
+RED.nodes.registerType('meteotrust-building',{category:'MeteoTrust',color:'#87cbd1',defaults:{"name": {"value": ""}, "account": {"type": "meteotrust-account", "required": true}, "latitude": {"value": "59.9386"}, "longitude": {"value": "30.3141"}, "locationId": {"value": ""}, "hours": {"value": 24}, "days": {"value": 7}},inputs:1,outputs:1,icon:'meteotrust.svg',label:function(){return this.name||'MeteoTrust building';}});
+</script>
+<script type="text/html" data-template-name="meteotrust-building">
+<p>Умное здание / building</p>
+<div class="form-row"><label for="node-input-name">Название / Name</label><input id="node-input-name"></div>
+<div class="form-row"><label for="node-input-account">Аккаунт / Account</label><input id="node-input-account"></div>
+<div class="form-row"><label for="node-input-latitude">Широта / Latitude</label><input type="number" step="any" min="-90" max="90" id="node-input-latitude"></div>
+<div class="form-row"><label for="node-input-longitude">Долгота / Longitude</label><input type="number" step="any" min="-180" max="180" id="node-input-longitude"></div>
+<div class="form-row"><label for="node-input-locationId">ID локации / Location ID</label><input id="node-input-locationId" placeholder="Необязательно / Optional UUID"></div><p>ID сохранённой локации имеет приоритет над координатами. / A saved location ID overrides coordinates.</p>
+</script><script type="text/html" data-help-name="meteotrust-building">
+<p>Any input message triggers the configured request. Output: <code>msg.payload</code> = API data; <code>msg.meteotrust</code> = operation, cached, received_at and API meta. Other message fields are preserved. Coordinates and account must be configured; messages cannot override credentials or URL.</p>
+<p>Любое входящее сообщение запускает запрос. Результат — в msg.payload. Для ошибок используйте Catch. По умолчанию одинаковый запрос берётся из локального кэша 10 минут. Получение из кэша не означает новое наблюдение: проверяйте observed_at/updated_at, valid_at и сроки решений. При сбое старые данные не выдаются как успешный ответ.</p>
+<p>One successful network response consumes one API request; a local cache hit does not. Combine weather and forecast with the weather node to avoid separate current/hourly/daily calls. Decisions are recommendations, not commands to equipment.</p>
+</script>

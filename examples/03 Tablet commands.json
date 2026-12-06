@@ -1,0 +1,169 @@
+[
+  {
+    "id": "mt-tablet",
+    "type": "tab",
+    "label": "MeteoTrust tablet commands",
+    "info": "Set tablet base topic to meteotrust/tablet/hall; enable command reception. Configure broker credentials in its config node. QoS 1, retain false. Sleeping tablet: screen_on, wait 2 seconds, then loxone or meteotrust. Secure PIN unlock stays manual."
+  },
+  {
+    "id": "mt-broker",
+    "type": "mqtt-broker",
+    "name": "Настройте свой брокер",
+    "broker": "",
+    "port": "1883",
+    "clientid": "",
+    "autoConnect": true,
+    "usetls": false,
+    "protocolVersion": "4",
+    "keepalive": "60",
+    "cleansession": true
+  },
+  {
+    "id": "mt-tablet-out",
+    "type": "mqtt out",
+    "z": "mt-tablet",
+    "name": "Команда планшету",
+    "topic": "meteotrust/tablet/hall/command",
+    "qos": "1",
+    "retain": "false",
+    "broker": "mt-broker",
+    "x": 650,
+    "y": 180,
+    "wires": []
+  },
+  {
+    "id": "mt-meteotrust",
+    "type": "inject",
+    "z": "mt-tablet",
+    "name": "meteotrust",
+    "props": [
+      {
+        "p": "payload"
+      }
+    ],
+    "payload": "meteotrust",
+    "payloadType": "str",
+    "once": false,
+    "x": 180,
+    "y": 80,
+    "wires": [
+      [
+        "mt-tablet-out"
+      ]
+    ]
+  },
+  {
+    "id": "mt-loxone",
+    "type": "inject",
+    "z": "mt-tablet",
+    "name": "loxone",
+    "props": [
+      {
+        "p": "payload"
+      }
+    ],
+    "payload": "loxone",
+    "payloadType": "str",
+    "once": false,
+    "x": 180,
+    "y": 140,
+    "wires": [
+      [
+        "mt-tablet-out"
+      ]
+    ]
+  },
+  {
+    "id": "mt-screen_on",
+    "type": "inject",
+    "z": "mt-tablet",
+    "name": "screen_on",
+    "props": [
+      {
+        "p": "payload"
+      }
+    ],
+    "payload": "screen_on",
+    "payloadType": "str",
+    "once": false,
+    "x": 180,
+    "y": 200,
+    "wires": [
+      [
+        "mt-tablet-out"
+      ]
+    ]
+  },
+  {
+    "id": "mt-screen_off",
+    "type": "inject",
+    "z": "mt-tablet",
+    "name": "screen_off",
+    "props": [
+      {
+        "p": "payload"
+      }
+    ],
+    "payload": "screen_off",
+    "payloadType": "str",
+    "once": false,
+    "x": 180,
+    "y": 260,
+    "wires": [
+      [
+        "mt-tablet-out"
+      ]
+    ]
+  },
+  {
+    "id": "mt-status",
+    "type": "inject",
+    "z": "mt-tablet",
+    "name": "status",
+    "props": [
+      {
+        "p": "payload"
+      }
+    ],
+    "payload": "status",
+    "payloadType": "str",
+    "once": false,
+    "x": 180,
+    "y": 320,
+    "wires": [
+      [
+        "mt-tablet-out"
+      ]
+    ]
+  },
+  {
+    "id": "mt-tablet-state",
+    "type": "mqtt in",
+    "z": "mt-tablet",
+    "name": "Состояние и ответы",
+    "topic": "meteotrust/tablet/hall/+",
+    "qos": "1",
+    "datatype": "auto-detect",
+    "broker": "mt-broker",
+    "x": 220,
+    "y": 420,
+    "wires": [
+      [
+        "mt-tablet-debug"
+      ]
+    ]
+  },
+  {
+    "id": "mt-tablet-debug",
+    "type": "debug",
+    "z": "mt-tablet",
+    "name": "Ответы планшета",
+    "active": true,
+    "tosidebar": true,
+    "complete": "true",
+    "targetType": "full",
+    "x": 650,
+    "y": 420,
+    "wires": []
+  }
+]

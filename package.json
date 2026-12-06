@@ -1,0 +1,51 @@
+{
+  "name": "@meteotrust/node-red",
+  "version": "0.1.0",
+  "description": "MeteoTrust weather, forecasts and smart-building API nodes for Node-RED.",
+  "license": "MIT",
+  "author": "MeteoTrust",
+  "homepage": "https://meteotrust.ru/integrations-mqtt.html",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/darkssside/node-red-meteotrust.git"
+  },
+  "bugs": {
+    "url": "https://github.com/darkssside/node-red-meteotrust/issues"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "keywords": [
+    "node-red",
+    "meteotrust",
+    "weather",
+    "forecast",
+    "smart-home"
+  ],
+  "node-red": {
+    "version": ">=4.1.0",
+    "nodes": {
+      "meteotrust": "nodes/meteotrust.js"
+    }
+  },
+  "files": [
+    "nodes/",
+    "lib/",
+    "examples/",
+    "README.md",
+    "README.en.md",
+    "LICENSE",
+    "CHANGELOG.md"
+  ],
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "prepublishOnly": "npm test"
+  },
+  "devDependencies": {
+    "node-red": "5.0.10",
+    "node-red-node-test-helper": "0.3.6"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

@@ -1,0 +1,122 @@
+[
+  {
+    "id": "mt-example",
+    "type": "tab",
+    "label": "MeteoTrust → MQTT",
+    "disabled": false,
+    "info": "Configure your API key and location. One combined request per 10 minutes. No credentials in this example."
+  },
+  {
+    "id": "mt-account",
+    "type": "meteotrust-account",
+    "name": "MeteoTrust",
+    "cacheSeconds": 600
+  },
+  {
+    "id": "mt-trigger",
+    "type": "inject",
+    "z": "mt-example",
+    "name": "Каждые 10 минут",
+    "props": [
+      {
+        "p": "payload"
+      }
+    ],
+    "repeat": "600",
+    "once": false,
+    "payloadType": "date",
+    "x": 170,
+    "y": 120,
+    "wires": [
+      [
+        "mt-weather"
+      ]
+    ]
+  },
+  {
+    "id": "mt-weather",
+    "type": "meteotrust-weather",
+    "z": "mt-example",
+    "account": "mt-account",
+    "name": "Погода и прогноз",
+    "latitude": 59.9386,
+    "longitude": 30.3141,
+    "hours": 168,
+    "x": 420,
+    "y": 120,
+    "wires": [
+      [
+        "mt-mqtt"
+      ]
+    ]
+  },
+  {
+    "id": "mt-debug",
+    "type": "debug",
+    "z": "mt-example",
+    "name": "Погода",
+    "active": true,
+    "tosidebar": true,
+    "complete": "payload",
+    "targetType": "msg",
+    "x": 690,
+    "y": 120,
+    "wires": []
+  },
+  {
+    "id": "mt-catch",
+    "type": "catch",
+    "z": "mt-example",
+    "name": "Ошибки MeteoTrust",
+    "scope": [
+      "mt-weather"
+    ],
+    "uncaught": false,
+    "x": 410,
+    "y": 220,
+    "wires": [
+      [
+        "mt-error"
+      ]
+    ]
+  },
+  {
+    "id": "mt-error",
+    "type": "debug",
+    "z": "mt-example",
+    "name": "Ошибка — проверить API и подписку",
+    "active": true,
+    "tosidebar": true,
+    "complete": "error.message",
+    "targetType": "msg",
+    "x": 740,
+    "y": 220,
+    "wires": []
+  },
+  {
+    "id": "mt-broker",
+    "type": "mqtt-broker",
+    "name": "Настройте свой брокер",
+    "broker": "",
+    "port": "1883",
+    "clientid": "",
+    "autoConnect": true,
+    "usetls": false,
+    "protocolVersion": "4",
+    "keepalive": "60",
+    "cleansession": true
+  },
+  {
+    "id": "mt-mqtt",
+    "type": "mqtt out",
+    "z": "mt-example",
+    "name": "Погода в MQTT",
+    "topic": "meteotrust/home/weather",
+    "qos": "1",
+    "retain": "false",
+    "broker": "mt-broker",
+    "x": 700,
+    "y": 120,
+    "wires": []
+  }
+]
