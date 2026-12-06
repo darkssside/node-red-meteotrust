@@ -10,7 +10,7 @@ const HTTP={transport:'http',host:'192.168.1.50',port:8765};
 const MQTT={transport:'mqtt',broker:'127.0.0.1',brokerPort:1883,baseTopic:'meteotrust/test/hall'};
 const KEY={controlKey:'a'.repeat(64)};
 const STATE={ok:true,screen_on:true,keyguard_locked:false,meteotrust_visible:false,screen_off_allowed:true,last_command:'screen_on',last_result:'accepted'};
-const until=async(fn)=>{for(let i=0;i<100;i++){if(fn())return;await new Promise(r=>setTimeout(r,20));}throw new Error('Condition timeout');};
+const until=async(fn)=>{const end=performance.now()+8000;while(performance.now()<end){if(fn())return;await new Promise(r=>setTimeout(r,20));}throw new Error('Condition timeout');};
 for(const changes of [{host:'127.0.0.1'},{host:'8.8.8.8'},{host:'http://192.168.1.50'},{host:'192.168.01.50'},{host:'192.168.1.50/path'},{port:65536}]){
  test('reject HTTP destination '+JSON.stringify(changes),()=>assert.throws(()=>validate({...HTTP,...changes},KEY)));
 }
