@@ -14,21 +14,21 @@
 
 ## Установка
 
-Пакет подготовлен под именем `@meteotrust/node-red`. **Публикация в npm и каталоге Node-RED — отдельные действия; репозиторий GitHub не подтверждает, что они уже выполнены.** До публикации используйте установку из GitHub или подготовленный `.tgz`.
+Имя пакета — `@meteotrust/node-red`. [Страница npm](https://www.npmjs.com/package/@meteotrust/node-red) · [Каталог Node-RED](https://flows.nodered.org/node/@meteotrust/node-red).
 
 В каталоге пользователя Node-RED (обычно `~/.node-red`):
 
 ```sh
-npm install github:darkssside/node-red-meteotrust
+npm install @meteotrust/node-red
 ```
 
-Либо для локального архива:
+Либо для локального архива с сайта MeteoTrust:
 
 ```sh
-npm install /полный/путь/meteotrust-node-red-0.1.0.tgz
+npm install /полный/путь/meteotrust-node-red-0.1.1.tgz
 ```
 
-Перезапустите Node-RED. После публикации пакета в npm и Flow Library его можно устанавливать через **Manage Palette → Install** по имени пакета. Текущий статус проверяйте на странице репозитория.
+Перезапустите Node-RED. Если пакет уже отображается в Flow Library, его также можно установить через **Manage Palette → Install**, выполнив поиск `@meteotrust/node-red`. Индексация каталога выполняется отдельно от npm. Для установки исходников из GitHub используйте `npm install github:darkssside/node-red-meteotrust`.
 
 ## Настройка
 

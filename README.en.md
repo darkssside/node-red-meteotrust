@@ -4,7 +4,7 @@
 
 Five nodes: weather (combined current + hourly forecast), current, hourly, daily and building (smart-building data and weather-based recommendations). A shared account config node stores the API key as Node-RED credentials. Requires Node-RED 4.1+, Node.js 22+, a MeteoTrust API key and API subscription.
 
-Before npm/catalog publication, install from your Node-RED user directory with `npm install github:darkssside/node-red-meteotrust`, or `npm install /path/to/meteotrust-node-red-0.1.0.tgz`, then restart. The intended npm name is `@meteotrust/node-red`; do not assume catalog availability until publication is confirmed.
+Install from your Node-RED user directory with `npm install @meteotrust/node-red`, or `npm install /path/to/meteotrust-node-red-0.1.1.tgz`, then restart. [npm package](https://www.npmjs.com/package/@meteotrust/node-red) · [Node-RED catalog](https://flows.nodered.org/node/@meteotrust/node-red). Once indexed in the catalog, search for `@meteotrust/node-red` under Manage Palette → Install. Catalog indexing is separate from npm publication. To install source directly, use `npm install github:darkssside/node-red-meteotrust`.
 
 Configure the account and location coordinates. The weather/building nodes optionally accept a saved location UUID instead. Input messages trigger requests; the API's data is placed in `msg.payload`. `msg.meteotrust` contains operation, cached, received_at and API meta. Other input properties survive. Errors use standard Catch nodes and never forward raw upstream bodies or credentials. Messages cannot override URL/credentials/location.
 

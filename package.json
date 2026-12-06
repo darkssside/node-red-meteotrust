@@ -1,6 +1,6 @@
 {
   "name": "@meteotrust/node-red",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "MeteoTrust weather, forecasts and smart-building API nodes for Node-RED.",
   "license": "MIT",
   "author": "MeteoTrust",
