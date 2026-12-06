@@ -17,3 +17,18 @@ test('example flows reference existing nodes and contain no credentials',()=>{
   for(const node of flow.filter(n=>n.type==='mqtt out')){assert.equal(node.retain,'false');assert.equal(node.qos,'1');}
  }
 });
+test('tablet editor declares all runtime types and stores keys only as credentials',()=>{
+ const html=fs.readFileSync('nodes/tablet.html','utf8'),types={};
+ const RED={nodes:{registerType:(name,def)=>types[name]=def}};
+ for(const [,script] of html.matchAll(/<script type="text\/javascript">([\s\S]*?)<\/script>/g))vm.runInNewContext(script,{RED});
+ assert.equal(Object.keys(types).length,6);
+ const config=types['meteotrust-tablet'];
+ assert.equal(config.credentials.controlKey.type,'password');assert.equal(config.credentials.password.type,'password');
+ assert(!Object.hasOwn(config.defaults,'controlKey'));assert(!Object.hasOwn(config.defaults,'password'));
+ for(const name of Object.keys(types)){
+  assert(html.includes('data-template-name="'+name+'"'));assert(html.includes('data-help-name="'+name+'"'));
+ }
+ for(const name of Object.keys(types).filter(t=>t!=='meteotrust-tablet')){
+  assert.equal(types[name].inputs,1);assert.equal(types[name].outputs,1);assert.equal(types[name].defaults.tablet.type,'meteotrust-tablet');
+ }
+});

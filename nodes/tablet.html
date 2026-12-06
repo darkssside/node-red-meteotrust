@@ -1,0 +1,95 @@
+<script type="text/javascript">
+RED.nodes.registerType('meteotrust-tablet',{
+ category:'config',
+ defaults:{name:{value:''},transport:{value:'mqtt',required:true},host:{value:''},port:{value:8765},broker:{value:''},brokerPort:{value:1883},tls:{value:false},baseTopic:{value:'meteotrust/tablet/hall'}},
+ credentials:{controlKey:{type:'password'},username:{type:'text'},password:{type:'password'}},
+ label:function(){return this.name||'Планшет MeteoTrust';},
+ oneditprepare:function(){
+  function show(){var isHttp=$('#node-config-input-transport').val()==='http';$('.mt-tablet-http').toggle(isHttp);$('.mt-tablet-mqtt').toggle(!isHttp);}
+  $('#node-config-input-transport').on('change',show);show();
+ }
+});
+</script>
+<script type="text/html" data-template-name="meteotrust-tablet">
+ <div class="form-row"><label for="node-config-input-name">Название</label><input type="text" id="node-config-input-name"></div>
+ <div class="form-row"><label for="node-config-input-transport">Подключение</label><select id="node-config-input-transport"><option value="mqtt">MQTT</option><option value="http">HTTP</option></select></div>
+ <div class="form-row mt-tablet-http"><label for="node-config-input-host">IP планшета</label><input type="text" id="node-config-input-host" placeholder="192.168.1.50"></div>
+ <div class="form-row mt-tablet-http"><label for="node-config-input-port">Порт HTTP</label><input type="number" id="node-config-input-port" min="1024" max="65535"></div>
+ <div class="form-row mt-tablet-http"><label for="node-config-input-controlKey">Ключ HTTP</label><input type="password" id="node-config-input-controlKey" autocomplete="new-password"></div>
+ <div class="form-row mt-tablet-mqtt"><label for="node-config-input-broker">MQTT сервер</label><input type="text" id="node-config-input-broker" placeholder="mqtt.example.com"></div>
+ <div class="form-row mt-tablet-mqtt"><label for="node-config-input-brokerPort">Порт MQTT</label><input type="number" id="node-config-input-brokerPort" min="1" max="65535"></div>
+ <div class="form-row mt-tablet-mqtt"><label for="node-config-input-tls">TLS</label><input type="checkbox" id="node-config-input-tls" style="width:auto"></div>
+ <div class="form-row mt-tablet-mqtt"><label for="node-config-input-username">Логин MQTT</label><input type="text" id="node-config-input-username"></div>
+ <div class="form-row mt-tablet-mqtt"><label for="node-config-input-password">Пароль MQTT</label><input type="password" id="node-config-input-password" autocomplete="new-password"></div>
+ <div class="form-row mt-tablet-mqtt"><label for="node-config-input-baseTopic">Базовый топик</label><input type="text" id="node-config-input-baseTopic"></div>
+ <p>MQTT: тот же брокер и базовый топик, что в APK. HTTP: в APK разрешите IP сервера Node-RED. Ключ погодного API не нужен.</p>
+</script>
+<script type="text/html" data-help-name="meteotrust-tablet">
+ <p>Подключение к Android-приложению MeteoTrust 1.2.1 или новее. MQTT использует отдельное соединение на планшет. TLS проверяет сертификат; укажите порт TLS (обычно 8883). HTTP доступен только по локальному IPv4 и ключу из APK; стандартный порт 8765.</p>
+ <p>На планшете включите приём команд и нужные разрешения Android. Разрешён только один IP отправителя HTTP; для нескольких контроллеров используйте MQTT. Не указывайте ключ погодного API.</p>
+</script>
+<script type="text/javascript">
+RED.nodes.registerType('meteotrust-open-meteotrust',{category:'MeteoTrust',color:'#9ecbe5',defaults:{name:{value:''},tablet:{value:'',type:'meteotrust-tablet',required:true}},inputs:1,outputs:1,icon:'fa-cloud',paletteLabel:'Открыть MeteoTrust',label:function(){return this.name||'Открыть MeteoTrust';}});
+</script>
+<script type="text/html" data-template-name="meteotrust-open-meteotrust">
+ <div class="form-row"><label for="node-input-name">Название</label><input type="text" id="node-input-name"></div>
+ <div class="form-row"><label for="node-input-tablet">Планшет</label><input type="text" id="node-input-tablet"></div>
+</script>
+<script type="text/html" data-help-name="meteotrust-open-meteotrust">
+ <p>Открыть MeteoTrust. Любое входящее сообщение запускает фиксированное действие. Поля сообщения не меняют команду, адрес, ключ или MQTT-топик.</p>
+ <p>Выход: msg.payload — ответ; msg.meteotrust — транспорт и действие. HTTP accepted означает передачу команды Android. MQTT sent означает отправку без подтверждения выполнения. Ошибки — через Catch.</p>
+ <p>Узел состояния также выдаёт события state и result. Результат MQTT общий для планшета, не привязан к конкретному запросу. Состояние приходит раз в 30 секунд; после подключения ожидается новое сообщение. Сохранённые сообщения не подтверждают доступность.</p>
+ <p>Для спящего планшета: «Включить экран», затем дождаться screen_on=true и keyguard_locked=false, затем открыть приложение. PIN-код не обходится. Выключение экрана требует разрешения администратора устройства. Команды не сохраняются и не повторяются после обрыва связи.</p>
+</script>
+<script type="text/javascript">
+RED.nodes.registerType('meteotrust-open-loxone',{category:'MeteoTrust',color:'#9ecbe5',defaults:{name:{value:''},tablet:{value:'',type:'meteotrust-tablet',required:true}},inputs:1,outputs:1,icon:'fa-home',paletteLabel:'Открыть Loxone',label:function(){return this.name||'Открыть Loxone';}});
+</script>
+<script type="text/html" data-template-name="meteotrust-open-loxone">
+ <div class="form-row"><label for="node-input-name">Название</label><input type="text" id="node-input-name"></div>
+ <div class="form-row"><label for="node-input-tablet">Планшет</label><input type="text" id="node-input-tablet"></div>
+</script>
+<script type="text/html" data-help-name="meteotrust-open-loxone">
+ <p>Открыть Loxone. Любое входящее сообщение запускает фиксированное действие. Поля сообщения не меняют команду, адрес, ключ или MQTT-топик.</p>
+ <p>Выход: msg.payload — ответ; msg.meteotrust — транспорт и действие. HTTP accepted означает передачу команды Android. MQTT sent означает отправку без подтверждения выполнения. Ошибки — через Catch.</p>
+ <p>Узел состояния также выдаёт события state и result. Результат MQTT общий для планшета, не привязан к конкретному запросу. Состояние приходит раз в 30 секунд; после подключения ожидается новое сообщение. Сохранённые сообщения не подтверждают доступность.</p>
+ <p>Для спящего планшета: «Включить экран», затем дождаться screen_on=true и keyguard_locked=false, затем открыть приложение. PIN-код не обходится. Выключение экрана требует разрешения администратора устройства. Команды не сохраняются и не повторяются после обрыва связи.</p>
+</script>
+<script type="text/javascript">
+RED.nodes.registerType('meteotrust-screen-on',{category:'MeteoTrust',color:'#9ecbe5',defaults:{name:{value:''},tablet:{value:'',type:'meteotrust-tablet',required:true}},inputs:1,outputs:1,icon:'fa-desktop',paletteLabel:'Включить экран',label:function(){return this.name||'Включить экран';}});
+</script>
+<script type="text/html" data-template-name="meteotrust-screen-on">
+ <div class="form-row"><label for="node-input-name">Название</label><input type="text" id="node-input-name"></div>
+ <div class="form-row"><label for="node-input-tablet">Планшет</label><input type="text" id="node-input-tablet"></div>
+</script>
+<script type="text/html" data-help-name="meteotrust-screen-on">
+ <p>Включить экран. Любое входящее сообщение запускает фиксированное действие. Поля сообщения не меняют команду, адрес, ключ или MQTT-топик.</p>
+ <p>Выход: msg.payload — ответ; msg.meteotrust — транспорт и действие. HTTP accepted означает передачу команды Android. MQTT sent означает отправку без подтверждения выполнения. Ошибки — через Catch.</p>
+ <p>Узел состояния также выдаёт события state и result. Результат MQTT общий для планшета, не привязан к конкретному запросу. Состояние приходит раз в 30 секунд; после подключения ожидается новое сообщение. Сохранённые сообщения не подтверждают доступность.</p>
+ <p>Для спящего планшета: «Включить экран», затем дождаться screen_on=true и keyguard_locked=false, затем открыть приложение. PIN-код не обходится. Выключение экрана требует разрешения администратора устройства. Команды не сохраняются и не повторяются после обрыва связи.</p>
+</script>
+<script type="text/javascript">
+RED.nodes.registerType('meteotrust-screen-off',{category:'MeteoTrust',color:'#9ecbe5',defaults:{name:{value:''},tablet:{value:'',type:'meteotrust-tablet',required:true}},inputs:1,outputs:1,icon:'fa-power-off',paletteLabel:'Выключить экран',label:function(){return this.name||'Выключить экран';}});
+</script>
+<script type="text/html" data-template-name="meteotrust-screen-off">
+ <div class="form-row"><label for="node-input-name">Название</label><input type="text" id="node-input-name"></div>
+ <div class="form-row"><label for="node-input-tablet">Планшет</label><input type="text" id="node-input-tablet"></div>
+</script>
+<script type="text/html" data-help-name="meteotrust-screen-off">
+ <p>Выключить экран. Любое входящее сообщение запускает фиксированное действие. Поля сообщения не меняют команду, адрес, ключ или MQTT-топик.</p>
+ <p>Выход: msg.payload — ответ; msg.meteotrust — транспорт и действие. HTTP accepted означает передачу команды Android. MQTT sent означает отправку без подтверждения выполнения. Ошибки — через Catch.</p>
+ <p>Узел состояния также выдаёт события state и result. Результат MQTT общий для планшета, не привязан к конкретному запросу. Состояние приходит раз в 30 секунд; после подключения ожидается новое сообщение. Сохранённые сообщения не подтверждают доступность.</p>
+ <p>Для спящего планшета: «Включить экран», затем дождаться screen_on=true и keyguard_locked=false, затем открыть приложение. PIN-код не обходится. Выключение экрана требует разрешения администратора устройства. Команды не сохраняются и не повторяются после обрыва связи.</p>
+</script>
+<script type="text/javascript">
+RED.nodes.registerType('meteotrust-tablet-state',{category:'MeteoTrust',color:'#9ecbe5',defaults:{name:{value:''},tablet:{value:'',type:'meteotrust-tablet',required:true}},inputs:1,outputs:1,icon:'fa-tablet',paletteLabel:'Состояние планшета',label:function(){return this.name||'Состояние планшета';}});
+</script>
+<script type="text/html" data-template-name="meteotrust-tablet-state">
+ <div class="form-row"><label for="node-input-name">Название</label><input type="text" id="node-input-name"></div>
+ <div class="form-row"><label for="node-input-tablet">Планшет</label><input type="text" id="node-input-tablet"></div>
+</script>
+<script type="text/html" data-help-name="meteotrust-tablet-state">
+ <p>Состояние планшета. Любое входящее сообщение запускает фиксированное действие. Поля сообщения не меняют команду, адрес, ключ или MQTT-топик.</p>
+ <p>Выход: msg.payload — ответ; msg.meteotrust — транспорт и действие. HTTP accepted означает передачу команды Android. MQTT sent означает отправку без подтверждения выполнения. Ошибки — через Catch.</p>
+ <p>Узел состояния также выдаёт события state и result. Результат MQTT общий для планшета, не привязан к конкретному запросу. Состояние приходит раз в 30 секунд; после подключения ожидается новое сообщение. Сохранённые сообщения не подтверждают доступность.</p>
+ <p>Для спящего планшета: «Включить экран», затем дождаться screen_on=true и keyguard_locked=false, затем открыть приложение. PIN-код не обходится. Выключение экрана требует разрешения администратора устройства. Команды не сохраняются и не повторяются после обрыва связи.</p>
+</script>

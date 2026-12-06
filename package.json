@@ -1,7 +1,7 @@
 {
   "name": "@meteotrust/node-red",
-  "version": "0.1.1",
-  "description": "MeteoTrust weather, forecasts and smart-building API nodes for Node-RED.",
+  "version": "0.2.0",
+  "description": "MeteoTrust weather and Android tablet control nodes: MQTT/HTTP, Loxone and screen power.",
   "license": "MIT",
   "author": "MeteoTrust",
   "homepage": "https://meteotrust.ru/integrations-mqtt.html",
@@ -25,7 +25,8 @@
   "node-red": {
     "version": ">=4.1.0",
     "nodes": {
-      "meteotrust": "nodes/meteotrust.js"
+      "meteotrust": "nodes/meteotrust.js",
+      "meteotrust-tablet": "nodes/tablet.js"
     }
   },
   "files": [
@@ -35,17 +36,22 @@
     "README.md",
     "README.en.md",
     "LICENSE",
-    "CHANGELOG.md"
+    "CHANGELOG.md",
+    "TABLET.md"
   ],
   "scripts": {
     "test": "node --test test/*.test.js",
     "prepublishOnly": "npm test"
   },
   "devDependencies": {
+    "aedes": "1.2.0",
     "node-red": "5.0.10",
     "node-red-node-test-helper": "0.3.6"
   },
   "publishConfig": {
     "access": "public"
+  },
+  "dependencies": {
+    "mqtt": "5.17.0"
   }
 }

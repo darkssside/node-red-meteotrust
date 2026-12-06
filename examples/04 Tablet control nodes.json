@@ -1,0 +1,219 @@
+[
+  {
+    "id": "tablet-demo",
+    "type": "tab",
+    "label": "MeteoTrust — управление планшетом"
+  },
+  {
+    "id": "tablet-config",
+    "type": "meteotrust-tablet",
+    "name": "Планшет в прихожей",
+    "transport": "mqtt",
+    "broker": "",
+    "brokerPort": 1883,
+    "tls": false,
+    "baseTopic": "meteotrust/tablet/hall",
+    "host": "",
+    "port": 8765
+  },
+  {
+    "id": "trigger-0",
+    "type": "inject",
+    "z": "tablet-demo",
+    "name": "Открыть MeteoTrust",
+    "props": [
+      {
+        "p": "payload"
+      }
+    ],
+    "payload": "",
+    "payloadType": "str",
+    "once": false,
+    "x": 170,
+    "y": 80,
+    "wires": [
+      [
+        "action-0"
+      ]
+    ]
+  },
+  {
+    "id": "action-0",
+    "type": "meteotrust-open-meteotrust",
+    "z": "tablet-demo",
+    "tablet": "tablet-config",
+    "x": 430,
+    "y": 80,
+    "wires": [
+      [
+        "command-debug"
+      ]
+    ]
+  },
+  {
+    "id": "trigger-1",
+    "type": "inject",
+    "z": "tablet-demo",
+    "name": "Открыть Loxone",
+    "props": [
+      {
+        "p": "payload"
+      }
+    ],
+    "payload": "",
+    "payloadType": "str",
+    "once": false,
+    "x": 170,
+    "y": 150,
+    "wires": [
+      [
+        "action-1"
+      ]
+    ]
+  },
+  {
+    "id": "action-1",
+    "type": "meteotrust-open-loxone",
+    "z": "tablet-demo",
+    "tablet": "tablet-config",
+    "x": 430,
+    "y": 150,
+    "wires": [
+      [
+        "command-debug"
+      ]
+    ]
+  },
+  {
+    "id": "trigger-2",
+    "type": "inject",
+    "z": "tablet-demo",
+    "name": "Включить экран",
+    "props": [
+      {
+        "p": "payload"
+      }
+    ],
+    "payload": "",
+    "payloadType": "str",
+    "once": false,
+    "x": 170,
+    "y": 220,
+    "wires": [
+      [
+        "action-2"
+      ]
+    ]
+  },
+  {
+    "id": "action-2",
+    "type": "meteotrust-screen-on",
+    "z": "tablet-demo",
+    "tablet": "tablet-config",
+    "x": 430,
+    "y": 220,
+    "wires": [
+      [
+        "command-debug"
+      ]
+    ]
+  },
+  {
+    "id": "trigger-3",
+    "type": "inject",
+    "z": "tablet-demo",
+    "name": "Выключить экран",
+    "props": [
+      {
+        "p": "payload"
+      }
+    ],
+    "payload": "",
+    "payloadType": "str",
+    "once": false,
+    "x": 170,
+    "y": 290,
+    "wires": [
+      [
+        "action-3"
+      ]
+    ]
+  },
+  {
+    "id": "action-3",
+    "type": "meteotrust-screen-off",
+    "z": "tablet-demo",
+    "tablet": "tablet-config",
+    "x": 430,
+    "y": 290,
+    "wires": [
+      [
+        "command-debug"
+      ]
+    ]
+  },
+  {
+    "id": "command-debug",
+    "type": "debug",
+    "z": "tablet-demo",
+    "name": "Ответ команды",
+    "active": true,
+    "complete": "true",
+    "x": 710,
+    "y": 180,
+    "wires": []
+  },
+  {
+    "id": "tablet-state",
+    "type": "meteotrust-tablet-state",
+    "z": "tablet-demo",
+    "tablet": "tablet-config",
+    "x": 210,
+    "y": 400,
+    "wires": [
+      [
+        "state-debug"
+      ]
+    ]
+  },
+  {
+    "id": "state-debug",
+    "type": "debug",
+    "z": "tablet-demo",
+    "name": "Состояние и результат",
+    "active": true,
+    "complete": "true",
+    "x": 530,
+    "y": 400,
+    "wires": []
+  },
+  {
+    "id": "tablet-catch",
+    "type": "catch",
+    "z": "tablet-demo",
+    "scope": [
+      "action-0",
+      "action-1",
+      "action-2",
+      "action-3",
+      "tablet-state"
+    ],
+    "uncaught": false,
+    "x": 200,
+    "y": 470,
+    "wires": [
+      [
+        "state-debug"
+      ]
+    ]
+  },
+  {
+    "id": "tablet-note",
+    "type": "comment",
+    "z": "tablet-demo",
+    "name": "Укажите брокер или HTTP в настройках планшета. Входные Inject не запускаются при Deploy.",
+    "x": 400,
+    "y": 540,
+    "wires": []
+  }
+]
